@@ -557,12 +557,14 @@
 
   /* ---------------- 情话轮播 ---------------- */
   var LINES=[
-    '筱娜，今天也很想你',
-    '我把整棵树点亮，只为照见你',
-    '世界很吵，你是我安静的那部分',
-    '想和你过很多个圣诞，不止这一个',
-    '你是这个冬天里，我唯一想靠近的暖',
-    '喜欢你这件事，我打算做到很老很老'
+    '书会完结，我们不会',
+    '舍不得合上书，就多待一会儿',
+    '除夕前我去找你，这句话当面说',
+    '你想看东京的繁华，我先挂在这棵树上',
+    '我们吵过很多次，但每次都会和好',
+    '小谭山没有天文台，我给你留了一颗星',
+    '还没见面，我已经想好第一句要说什么',
+    '小说里的山海是别人的，我想陪你看真的'
   ];
 
   function drawLyric(){
@@ -581,11 +583,18 @@
     ctx.save();
     ctx.globalAlpha=ap*a*0.92;
     ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.font=size+'px "PingFang SC","Hiragino Sans GB",-apple-system,sans-serif';
+    var line=LINES[idx];
+    var fs2=size+'px "PingFang SC","Hiragino Sans GB",-apple-system,sans-serif';
+    ctx.font=fs2;
+    var wNeed=ctx.measureText(line).width, wMax=W*0.90;
+    if(wNeed>wMax){
+      size=Math.max(11, size*wMax/wNeed);
+      ctx.font=size+'px "PingFang SC","Hiragino Sans GB",-apple-system,sans-serif';
+    }
     ctx.shadowColor='rgba(255,198,218,0.55)';
     ctx.shadowBlur=12;
     ctx.fillStyle='rgba(247,240,255,0.95)';
-    ctx.fillText(LINES[idx], cx, y);
+    ctx.fillText(line, cx, y);
     ctx.restore();
     ctx.globalAlpha=1;
   }
