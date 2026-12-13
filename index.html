@@ -70,7 +70,7 @@
     maxR  = Math.min(W*0.35, treeH*0.37);
 
     body = [];
-    var N = Math.min(1250, Math.round((W*H)/560));
+    var N = Math.min(2200, Math.round((W*H)/300));
     for (var i=0;i<N;i++){
       var t = Math.pow(Math.random(), 0.72);            // 下密上疏，更像真树
       body.push({
@@ -158,12 +158,12 @@
   function drawGround(){
     var gy = cy + treeH*0.54;
     var g = ctx.createRadialGradient(cx, gy, 0, cx, gy, maxR*2.1);
-    g.addColorStop(0,'rgba(90,150,220,0.30)');
-    g.addColorStop(0.5,'rgba(50,90,160,0.12)');
+    g.addColorStop(0,'rgba(90,150,220,0.13)');
+    g.addColorStop(0.5,'rgba(50,90,160,0.05)');
     g.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.ellipse(cx, gy, maxR*2.0, maxR*0.52, 0, 0, 6.2832);
+    ctx.ellipse(cx, gy, maxR*1.75, maxR*0.34, 0, 0, 6.2832);
     ctx.fill();
 
     ctx.globalCompositeOperation = 'lighter';
@@ -217,9 +217,9 @@
       b = body[i];
       o = project(b.t, b.a, b.rj);
       front = 1 - Math.min(1, Math.max(0, (o.z + maxR)/(maxR*2)));
-      a = 0.07 + 0.30*Math.pow(front,1.3) + 0.04*Math.sin(time*1.7 + b.ph);
+      a = 0.05 + 0.20*Math.pow(front,1.4) + 0.03*Math.sin(time*1.7 + b.ph);
       sp = (front > 0.55) ? green : greenDeep;
-      dot(sp, o.x, o.y, (6 + 9*b.sz)*o.p, a);
+      dot(sp, o.x, o.y, (4 + 6*b.sz)*o.p, a);
     }
 
     // —— 灯串连线：只画正面，避免乱穿
@@ -247,8 +247,8 @@
       var fr = 1 - Math.min(1, Math.max(0, (o.z + maxR)/(maxR*2)));
       var tw = 0.45 + 0.55*Math.abs(Math.sin(time*bu.sp + bu.ph));
       var c = bu.c;
-      dot(sprite(c[0],c[1],c[2]), o.x, o.y, 30*o.p*(0.7+0.4*tw), (0.25+0.55*fr)*tw);
-      dot(sprite(255,255,255), o.x, o.y, 6.5*o.p, 0.55*tw*fr);
+      dot(sprite(c[0],c[1],c[2]), o.x, o.y, 17*o.p*(0.7+0.4*tw), (0.22+0.5*fr)*tw);
+      dot(sprite(255,255,255), o.x, o.y, 3.6*o.p, 0.6*tw*fr);
     }
 
     // —— 树干
@@ -272,17 +272,17 @@
     var pulse = 1 + 0.10*Math.sin(time*2.2);
     var sr = maxR*0.17*pulse;
     ctx.globalCompositeOperation = 'lighter';
-    dot(sprite(255,236,170), sx, sy, sr*5.2, 0.45);
+    dot(sprite(255,236,170), sx, sy, sr*4.0, 0.28);
     dot(sprite(255,255,240), sx, sy, sr*2.6, 0.95);
     ctx.globalCompositeOperation = 'source-over';
     drawStarPath(sx, sy, sr, sr*0.42, 5, 'rgba(255,252,226,0.96)');
 
     ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(255,244,205,0.5)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,244,205,0.20)';
+    ctx.lineWidth = 1;
     for (var r2=0;r2<4;r2++){
       var ang2 = r2*Math.PI/4 + time*0.12;
-      var len = (r2%2 ? sr*2.4 : sr*3.6);
+      var len = (r2%2 ? sr*1.5 : sr*2.4);
       ctx.beginPath();
       ctx.moveTo(sx - Math.cos(ang2)*len, sy - Math.sin(ang2)*len);
       ctx.lineTo(sx + Math.cos(ang2)*len, sy + Math.sin(ang2)*len);
@@ -335,8 +335,8 @@
   function drawText(){
     var appear = Math.min(1, Math.max(0, (life - 0.55) / 0.9));
     if (appear <= 0.01) return;
-    var size = Math.min(W*0.108, 44);
-    var y = cy + treeH*0.63;
+    var size = Math.min(W*0.094, 40);
+    var y = cy + treeH*0.60;
 
     ctx.globalAlpha = appear;
     var pulse = 1 + 0.022*Math.sin(time*2.0);
@@ -350,7 +350,10 @@
     grd.addColorStop(0,   '#ffe2ae');
     grd.addColorStop(0.45,'#fffdf6');
     grd.addColorStop(1,   '#ffb0c6');
-    drawSpaced('娜娜我爱你', cx, y, size, size*0.12, grd, 'rgba(255,96,132,0.95)', 32);
+    ctx.globalAlpha = appear * 0.85;
+    drawSpaced('娜娜我爱你', cx, y, size, size*0.12, 'rgba(24,10,24,0.75)', 'rgba(0,0,0,0.9)', 14);
+    ctx.globalAlpha = appear;
+    drawSpaced('娜娜我爱你', cx, y, size, size*0.12, grd, 'rgba(255,96,132,0.85)', 26);
 
     ctx.restore();
 
@@ -380,7 +383,7 @@
       var a = Math.min(1, h.life/1.3);
       ctx.globalAlpha = a*0.9;
       ctx.globalCompositeOperation = 'lighter';
-      dot(sprite(h.c[0],h.c[1],h.c[2]), h.x, h.y, h.size*2.6, a*0.55);
+      dot(sprite(h.c[0],h.c[1],h.c[2]), h.x, h.y, h.size*2.0, a*0.40);
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = 'rgb('+h.c[0]+','+h.c[1]+','+h.c[2]+')';
       ctx.font = 'bold ' + h.size + 'px -apple-system,sans-serif';
@@ -418,7 +421,7 @@
       hearts.push({
         x: x + rand(-16,16), y: y + rand(-8,8),
         vy: rand(36,86), life: rand(1.3,2.3),
-        size: rand(13,24),
+        size: rand(11,17),
         c: COLORS[(Math.random()*COLORS.length)|0],
         ph: Math.random()*6.283
       });
@@ -432,8 +435,8 @@
   requestAnimationFrame(loop);
   setTimeout(function(){
     var tip = document.getElementById('tip');
-    if (tip) tip.style.opacity = '0.35';
-  }, 6000);
+    if (tip) tip.style.opacity = '0.22';
+  }, 4500);
 })();
 </script>
 </body>
