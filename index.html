@@ -103,7 +103,7 @@
       var ph1=rand(0,TAU), ph2=rand(0,TAU);
 
       var mass=[];
-      for(var m=0;m<20;m++){
+      for(var m=0;m<12;m++){
         mass.push({
           a:rand(0,TAU),
           r:r*rand(0.02,0.86),
@@ -116,7 +116,7 @@
       }
 
       var grain=[];
-      var gn=260+Math.round(70*fBot);
+      var gn=180+Math.round(50*fBot);
       for(var g=0;g<gn;g++){
         grain.push({
           a:rand(0,TAU),
@@ -129,7 +129,7 @@
       }
 
       var edge=[];
-      var en=200+Math.round(50*fBot);
+      var en=150+Math.round(40*fBot);
       for(var e=0;e<en;e++){
         var ea=rand(0,TAU);
         var w=1+0.075*Math.sin(ea*3+ph1)+0.05*Math.sin(ea*7+ph2)+0.03*Math.sin(ea*13);
@@ -143,7 +143,7 @@
       }
 
       var drips=[];
-      for(var dp=0;dp<26;dp++){
+      for(var dp=0;dp<18;dp++){
         var da=rand(0,TAU);
         drips.push({a:da, r:r*rand(0.88,1.02), y:yBot+rand(2,bandH*0.5),
                     s:rand(1.1,2.4), c:(Math.random()<0.7?WHITE:pal[0]), al:rand(0.28,0.62)});
@@ -182,70 +182,6 @@
         c:[WHITE,CREAM,ICE,PINK][(Math.random()*4)|0],
         ph:rand(0,TAU)
       });
-    }
-
-    // —— 每层烘焙成一张离屏贴图（每帧只贴 7 张，性能的关键）
-    for(var ti=0;ti<tiers.length;ti++){
-      var tr2=tiers[ti];
-      var pad=tr2.h*0.55;
-      var wCss=Math.max(16, 2*tr2.r*1.18);
-      var hCss=Math.max(16, (tr2.yBot-tr2.yTop)+pad*2);
-      var cvs=document.createElement('canvas');
-      cvs.width=Math.round(wCss*DPR);
-      cvs.height=Math.round(hCss*DPR);
-      var g2d=cvs.getContext('2d');
-      g2d.scale(DPR,DPR);
-      var ox=wCss/2;
-      var y0=tr2.yTop-pad;
-      function ty(yy){ return yy-y0; }
-      function putEllipse(px2,py2,rx,ry,col,al){
-        var gr=g2d.createRadialGradient(px2,py2,0,px2,py2,Math.max(rx,ry));
-        gr.addColorStop(0,'rgba('+col.join(',')+','+al+')');
-        gr.addColorStop(0.55,'rgba('+col.join(',')+','+(al*0.7)+')');
-        gr.addColorStop(1,'rgba('+col.join(',')+',0)');
-        g2d.save();
-        g2d.translate(px2,py2);
-        g2d.scale(1, Math.max(0.05, ry/rx));
-        g2d.fillStyle=gr;
-        g2d.beginPath(); g2d.arc(0,0,rx,0,TAU); g2d.fill();
-        g2d.restore();
-      }
-      function putDot(px2,py2,rad,col,al){
-        var gr=g2d.createRadialGradient(px2,py2,0,px2,py2,rad);
-        gr.addColorStop(0,'rgba('+col.join(',')+','+al+')');
-        gr.addColorStop(1,'rgba('+col.join(',')+',0)');
-        g2d.fillStyle=gr;
-        g2d.beginPath(); g2d.arc(px2,py2,rad,0,TAU); g2d.fill();
-      }
-      var k3;
-      // 体块
-      for(k3=0;k3<tr2.mass.length;k3++){
-        var mm2=tr2.mass[k3];
-        var mx=ox+Math.cos(mm2.a)*mm2.r;
-        putEllipse(mx, ty(mm2.y), mm2.rx, mm2.ry, mm2.c, mm2.al*0.95);
-      }
-      // 颗粒
-      for(k3=0;k3<tr2.grain.length;k3++){
-        var gg2=tr2.grain[k3];
-        var gx=ox+Math.cos(gg2.a)*gg2.r;
-        var gy=ty(gg2.y);
-        putDot(gx,gy,gg2.s*1.5,gg2.c,gg2.al*0.9);
-        if(gx<tr2.r*0.16) putDot(gx+wCss,gy,gg2.s*1.5,gg2.c,gg2.al*0.9);
-        if(gx>wCss-tr2.r*0.16) putDot(gx-wCss,gy,gg2.s*1.5,gg2.c,gg2.al*0.9);
-      }
-      // 雪檐
-      for(k3=0;k3<tr2.edge.length;k3++){
-        var ee2=tr2.edge[k3];
-        var ex=ox+Math.cos(ee2.a)*ee2.r;
-        putDot(ex, ty(ee2.y), ee2.s*1.6, ee2.c, ee2.al);
-      }
-      // 雪挂
-      for(k3=0;k3<tr2.drips.length;k3++){
-        var dd3=tr2.drips[k3];
-        var dx3=ox+Math.cos(dd3.a)*dd3.r;
-        putDot(dx3, ty(dd3.y), dd3.s*1.5, dd3.c, dd3.al*0.9);
-      }
-      tr2.tex=cvs; tr2.txtW=wCss; tr2.txtH=hCss; tr2.txtPad=pad;
     }
 
     // 白亮雪沫
@@ -288,7 +224,7 @@
   }
 
   function resize(){
-    DPR=Math.min(window.devicePixelRatio||1,1.75);
+    DPR=Math.min(window.devicePixelRatio||1,1.6);
     W=cv.clientWidth||window.innerWidth;
     H=cv.clientHeight||window.innerHeight;
     cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
@@ -345,20 +281,41 @@
     ctx.lineTo(cx+maxR*0.085,tb); ctx.lineTo(cx-maxR*0.085,tb);
     ctx.closePath(); ctx.fill();
 
-    // 逐层贴图（离屏烘焙，每帧只 7~14 次 drawImage）
+    // 逐层绘制：体块（缓存精灵）→ 颗粒 → 雪檐 → 雪挂
     ctx.globalCompositeOperation='source-over';
-    var pAvg=FOV/(FOV+maxR*1.55);
     for(var i=0;i<tiers.length;i++){
       var tr=tiers[i];
-      if(!tr.tex) continue;
-      var p2=proj(0,0,tr.cy).p;
-      var wDraw=tr.txtW*p2, hDraw=tr.txtH*p2;
-      var topY=cy+(tr.yTop-tr.txtPad)*p2;
-      var off=((rot*tr.r*p2)%tr.txtW+tr.txtW)%tr.txtW;
-      var xLeft=cx-wDraw/2-off;
-      ctx.globalAlpha=1;
-      ctx.drawImage(tr.tex, xLeft, topY, wDraw, hDraw);
-      ctx.drawImage(tr.tex, xLeft+wDraw, topY, wDraw, hDraw);
+      var k3;
+
+      for(k3=0;k3<tr.mass.length;k3++){
+        var mm=tr.mass[k3];
+        var om=proj(mm.r,mm.a,mm.y);
+        var dm=1-clamp01((om.z+maxR)/(maxR*2));
+        var rx=mm.rx*om.p, ry=mm.ry*om.p;
+        ctx.globalAlpha=mm.al*(0.55+0.60*dm);
+        ctx.drawImage(soft(mm.c[0],mm.c[1],mm.c[2]), om.x-rx, om.y-ry, rx*2, ry*2);
+      }
+
+      for(k3=0;k3<tr.grain.length;k3++){
+        var gg=tr.grain[k3];
+        var og=proj(gg.r,gg.a,gg.y);
+        var dg=1-clamp01((og.z+maxR)/(maxR*2));
+        px(soft(gg.c[0],gg.c[1],gg.c[2]), og.x, og.y, gg.s*2.2*og.p, gg.al*(0.5+0.7*dg));
+      }
+
+      for(k3=0;k3<tr.edge.length;k3++){
+        var ee=tr.edge[k3];
+        var oe=proj(ee.r,ee.a,ee.y);
+        var de=1-clamp01((oe.z+maxR)/(maxR*2));
+        px(soft(ee.c[0],ee.c[1],ee.c[2]), oe.x, oe.y, ee.s*2.4*oe.p, ee.al*(0.45+0.65*de));
+      }
+
+      for(k3=0;k3<tr.drips.length;k3++){
+        var dd=tr.drips[k3];
+        var od=proj(dd.r,dd.a,dd.y);
+        var ddp=1-clamp01((od.z+maxR)/(maxR*2));
+        px(soft(dd.c[0],dd.c[1],dd.c[2]), od.x, od.y, dd.s*2.0*od.p, dd.al*(0.5+0.6*ddp));
+      }
     }
     ctx.globalAlpha=1;
 
