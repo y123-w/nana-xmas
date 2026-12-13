@@ -13,6 +13,16 @@
        text-align:center;color:#6e81a6;font:12px/1.6 -apple-system,"PingFang SC",sans-serif;
        letter-spacing:3px;opacity:.65;pointer-events:none;user-select:none;
        transition:opacity .6s ease}
+
+  #mbtn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;width:42px;height:42px;
+        border:0;border-radius:50%;background:rgba(255,255,255,0.08);color:#dfe8ff;font-size:19px;
+        line-height:42px;text-align:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+        box-shadow:0 2px 14px rgba(0,0,0,0.35);opacity:.55;transition:opacity .4s,transform .4s;
+        -webkit-tap-highlight-color:transparent;cursor:pointer;padding:0}
+  #mbtn.on{opacity:1;color:#ffd9a8;animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #mhint{position:fixed;left:0;right:0;bottom:calc(46px + env(safe-area-inset-bottom));text-align:center;
+         color:#8ea0c4;font:12px/1.6 -apple-system,"PingFang SC",sans-serif;opacity:0;transition:opacity .5s}
 </style>
 </head>
 <body>
@@ -431,6 +441,72 @@
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function(){ setTimeout(resize,140); });
 
+
+  /* ---------- 背景音乐 ---------- */
+  var bgm = document.getElementById('bgm');
+  var mbtn = document.getElementById('mbtn');
+  var mhint = document.getElementById('mhint');
+  var playing = false, started = false, audioOK = true;
+
+  bgm.volume = 0;
+
+  function fadeTo(target, ms){
+    var from = bgm.volume, t0 = Date.now();
+    (function step(){
+      var k = Math.min(1, (Date.now()-t0)/ms);
+      bgm.volume = Math.max(0, Math.min(1, from + (target-from)*k));
+      if (k < 1) requestAnimationFrame(step);
+    })();
+  }
+
+  function startMusic(){
+    if (!audioOK) return;
+    bgm.play().then(function(){
+      playing = true; started = true;
+      mbtn.classList.add('on');
+      mhint.style.opacity = '0';
+      fadeTo(0.55, 2600);
+    }).catch(function(){
+      mhint.style.opacity = '0.9';
+    });
+  }
+  function stopMusic(){
+    playing = false;
+    mbtn.classList.remove('on');
+    fadeTo(0, 400);
+    setTimeout(function(){ bgm.pause(); }, 420);
+  }
+  function toggleMusic(){ playing ? stopMusic() : startMusic(); }
+
+  mbtn.addEventListener('click', function(e){ e.stopPropagation(); toggleMusic(); });
+  mbtn.addEventListener('touchstart', function(e){ e.stopPropagation(); }, {passive:true});
+
+  bgm.addEventListener('error', function(){
+    audioOK = false;
+    mbtn.style.opacity = '0.25';
+    mhint.textContent = '未找到 mr-brokenheart.mp3';
+    mhint.style.opacity = '0.75';
+  });
+  bgm.addEventListener('canplay', function(){ audioOK = true; });
+
+  // 微信 / iOS：首次触摸解锁播放
+  function unlockOnce(){
+    if (!started && audioOK) startMusic();
+    document.removeEventListener('touchstart', unlockOnce);
+    document.removeEventListener('click', unlockOnce);
+  }
+  document.addEventListener('touchstart', unlockOnce, {passive:true});
+  document.addEventListener('click', unlockOnce);
+
+  // 微信内 iOS 的经典解锁写法
+  if (window.WeixinJSBridge) {
+    WeixinJSBridge.invoke('getNetworkType', {}, function(){ if (!started) startMusic(); });
+  } else {
+    document.addEventListener('WeixinJSBridgeReady', function(){
+      WeixinJSBridge.invoke('getNetworkType', {}, function(){ if (!started) startMusic(); });
+    });
+  }
+
   resize();
   requestAnimationFrame(loop);
   setTimeout(function(){
@@ -439,5 +515,9 @@
   }, 4500);
 })();
 </script>
+
+<audio id="bgm" src="mr-brokenheart.mp3" loop playsinline preload="auto"></audio>
+<button id="mbtn" aria-label="背景音乐">♪</button>
+<div id="mhint">轻触右上角 ♪ 开启音乐</div>
 </body>
 </html>
