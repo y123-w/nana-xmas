@@ -208,7 +208,7 @@
 
     // 内部微光（让树有"从里透出来"的体积）
     var inner=ctx.createRadialGradient(cx, cy+treeH*0.02, 0, cx, cy+treeH*0.02, maxR*1.05);
-    inner.addColorStop(0,'rgba(46,200,120,0.10)');
+    inner.addColorStop(0,'rgba(46,200,120,0.055)');
     inner.addColorStop(1,'rgba(0,0,0,0)');
     ctx.fillStyle=inner;
     ctx.beginPath();
@@ -224,10 +224,10 @@
       var b=body[i];
       var o=project(b.t,b.a,b.rj);
       var front=1-clamp01((o.z+maxR)/(maxR*2));
-      var light=1.12-0.42*b.t;                       // 顶部更亮
-      var a=(0.045+0.185*Math.pow(front,1.5))*light + 0.025*Math.sin(time*1.6+b.ph);
+      var light=1.18-0.34*b.t;                       // 顶部更亮
+      var a=(0.095+0.30*Math.pow(front,1.25))*light + 0.03*Math.sin(time*1.6+b.ph);
       var sp = b.t<0.35 ? spTop : (b.t<0.75 ? spMid : spBot);
-      dot(sp, o.x, o.y, (4.2+6.2*b.sz)*o.p, a);
+      dot(sp, o.x, o.y, (4.8+6.8*b.sz)*o.p, a);
     }
 
     // 灯串连线（仅正面）
@@ -252,8 +252,8 @@
       var fr=1-clamp01((o.z+maxR)/(maxR*2));
       var tw=0.45+0.55*Math.abs(Math.sin(time*bu.sp+bu.ph));
       var c=bu.c;
-      dot(sprite(c[0],c[1],c[2]), o.x, o.y, 16*o.p*(0.75+0.35*tw), (0.20+0.46*fr)*tw);
-      dot(sprite(255,255,255), o.x, o.y, 3.2*o.p, 0.55*tw*fr);
+      dot(sprite(c[0],c[1],c[2]), o.x, o.y, 18*o.p*(0.75+0.35*tw), (0.26+0.56*fr)*tw);
+      dot(sprite(255,255,255), o.x, o.y, 3.6*o.p, 0.62*tw*fr);
     }
 
     // 树干
@@ -389,8 +389,8 @@
   function vignette(){
     var vg=ctx.createRadialGradient(cx, H*0.46, Math.min(W,H)*0.24, cx, H*0.46, Math.max(W,H)*0.78);
     vg.addColorStop(0,'rgba(0,0,0,0)');
-    vg.addColorStop(0.72,'rgba(0,0,0,0.18)');
-    vg.addColorStop(1,'rgba(0,0,0,0.62)');
+    vg.addColorStop(0.72,'rgba(0,0,0,0.10)');
+    vg.addColorStop(1,'rgba(0,0,0,0.50)');
     ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
   }
 
@@ -482,13 +482,16 @@
       audioOK=false; mbtn.style.opacity='0.22';
       mhint.textContent='未找到 mr-brokenheart.mp3'; mhint.style.opacity='0.7';
     });
-    function unlockOnce(){
-      if(!started && audioOK) startMusic();
-      document.removeEventListener('touchstart', unlockOnce);
-      document.removeEventListener('click', unlockOnce);
+    function tryPlay(){
+      if(started || !audioOK) return;
+      var r = bgm.play();
+      if (r && r.then) r.catch(function(){ /* 下次点再试 */ });
+      else if (bgm.paused) { mhint.textContent='轻触右上角 ♪ 开启音乐'; mhint.style.opacity='0.6'; }
     }
-    document.addEventListener('touchstart', unlockOnce, {passive:true});
-    document.addEventListener('click', unlockOnce);
+    document.addEventListener('pointerdown', tryPlay, {passive:true});
+    document.addEventListener('touchstart', tryPlay, {passive:true});
+    document.addEventListener('click', tryPlay);
+    setTimeout(function(){ if(!started && audioOK){ mhint.textContent='轻触 ♪ 开启音乐'; mhint.style.opacity='0.55'; } }, 1800);
     if(window.WeixinJSBridge){
       WeixinJSBridge.invoke('getNetworkType', {}, function(){ if(!started) startMusic(); });
     }else{
