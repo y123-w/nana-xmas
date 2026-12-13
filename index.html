@@ -27,6 +27,10 @@
 </head>
 <body>
 <canvas id="c"></canvas>
+<audio id="bgm" src="mr-brokenheart.mp3" loop playsinline preload="auto"></audio>
+<button id="mbtn" aria-label="背景音乐">♪</button>
+<div id="mhint">轻触右上角 ♪ 开启音乐</div>
+
 <div id="tip">轻触屏幕 · 让爱意升起</div>
 <script>
 (function(){
@@ -446,6 +450,7 @@
   var bgm = document.getElementById('bgm');
   var mbtn = document.getElementById('mbtn');
   var mhint = document.getElementById('mhint');
+  if (!bgm || !mbtn || !mhint) { resize(); requestAnimationFrame(loop); return; }
   var playing = false, started = false, audioOK = true;
 
   bgm.volume = 0;
@@ -516,8 +521,5 @@
 })();
 </script>
 
-<audio id="bgm" src="mr-brokenheart.mp3" loop playsinline preload="auto"></audio>
-<button id="mbtn" aria-label="背景音乐">♪</button>
-<div id="mhint">轻触右上角 ♪ 开启音乐</div>
 </body>
 </html>
