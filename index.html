@@ -158,12 +158,6 @@
     for(var s2=0;s2<160;s2++){
       var st=Math.pow(Math.random(),0.72);
       sparkles.push({t:st, a:rand(0,TAU), rr:rand(0.30,1.03), ph:rand(0,TAU), s:rand(2.0,4.6)});
-      for(var dp2=0;dp2<tr.drips.length;dp2++){
-        var dd2=tr.drips[dp2];
-        var o5=proj(dd2.r,dd2.a,dd2.y);
-        var d5=1-clamp01((o5.z+maxR)/(maxR*2));
-        px(soft(dd2.c[0],dd2.c[1],dd2.c[2]), o5.x, o5.y, dd2.s*2.0*o5.p, dd2.al*(0.5+0.6*d5));
-      }
     }
 
     // 金色灯串
