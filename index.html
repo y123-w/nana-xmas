@@ -102,20 +102,20 @@
       var ph1=rand(0,TAU), ph2=rand(0,TAU);
 
       var mass=[];
-      for(var m=0;m<18;m++){
+      for(var m=0;m<22;m++){
         var ma=rand(0,TAU);
         mass.push({
           a:ma, r:r*rand(0.02,0.90),
           y:yb-rand(0,tierH*0.72),
-          rx:r*rand(0.34,0.62)+6,
-          ry:tierH*rand(0.50,0.92),
+          rx:r*rand(0.38,0.66)+6,
+          ry:tierH*rand(0.62,1.05),
           c:pal[(Math.random()*pal.length)|0],
-          al:rand(0.26,0.46)
+          al:rand(0.30,0.52)
         });
       }
 
       var grain=[];
-      var gn=230+Math.round(70*f);
+      var gn=290+Math.round(80*f);
       for(var g=0;g<gn;g++){
         var ga=rand(0,TAU);
         grain.push({
@@ -128,7 +128,7 @@
       }
 
       var edge=[];
-      var en=190+Math.round(50*f);
+      var en=230+Math.round(60*f);
       for(var e=0;e<en;e++){
         var ea=rand(0,TAU);
         var w=1+0.075*Math.sin(ea*3+ph1)+0.05*Math.sin(ea*7+ph2)+0.03*Math.sin(ea*13);
@@ -140,7 +140,17 @@
           al:rand(0.45,0.88)
         });
       }
-      tiers.push({i:i, r:r, y:yb, h:tierH, pal:pal, mass:mass, grain:grain, edge:edge});
+      var drips=[];
+      for(var dp=0;dp<30;dp++){
+        var da=rand(0,TAU);
+        var dw=1+0.07*Math.sin(da*3+ph1)+0.05*Math.sin(da*5+ph2);
+        drips.push({a:da, r:r*dw*rand(0.90,1.02),
+                    y:yb+rand(2,tierH*0.52),
+                    s:rand(1.2,2.6),
+                    c:(Math.random()<0.7?WHITE:pal[0]),
+                    al:rand(0.30,0.70)});
+      }
+      tiers.push({i:i, r:r, y:yb, h:tierH, pal:pal, mass:mass, grain:grain, edge:edge, drips:drips});
     }
 
     // 白亮雪沫（叠在树上）
@@ -148,6 +158,12 @@
     for(var s2=0;s2<160;s2++){
       var st=Math.pow(Math.random(),0.72);
       sparkles.push({t:st, a:rand(0,TAU), rr:rand(0.30,1.03), ph:rand(0,TAU), s:rand(2.0,4.6)});
+      for(var dp2=0;dp2<tr.drips.length;dp2++){
+        var dd2=tr.drips[dp2];
+        var o5=proj(dd2.r,dd2.a,dd2.y);
+        var d5=1-clamp01((o5.z+maxR)/(maxR*2));
+        px(soft(dd2.c[0],dd2.c[1],dd2.c[2]), o5.x, o5.y, dd2.s*2.0*o5.p, dd2.al*(0.5+0.6*d5));
+      }
     }
 
     // 金色灯串
@@ -276,6 +292,12 @@
         var d3=1-clamp01((o3.z+maxR)/(maxR*2));
         px(soft(ee.c[0],ee.c[1],ee.c[2]), o3.x, o3.y, ee.s*2.4*o3.p, ee.al*(0.45+0.65*d3));
       }
+      for(var dp2=0;dp2<tr.drips.length;dp2++){
+        var dd2=tr.drips[dp2];
+        var o5=proj(dd2.r,dd2.a,dd2.y);
+        var d5=1-clamp01((o5.z+maxR)/(maxR*2));
+        px(soft(dd2.c[0],dd2.c[1],dd2.c[2]), o5.x, o5.y, dd2.s*2.0*o5.p, dd2.al*(0.5+0.6*d5));
+      }
     }
 
     // 金色灯串
@@ -396,17 +418,112 @@
     ctx.globalAlpha=1;
   }
 
-  function draw(){
+
+  /* ---------------- 互动 ---------------- */
+  var hearts=[], sparks=[];
+  var PAL2=[[255,214,140],[255,150,178],[186,206,255],[255,247,224],[206,192,255]];
+
+  function tapHearts(x,y){
+    if(hearts.length>34) return;
+    for(var i=0;i<6;i++){
+      hearts.push({x:x+rand(-14,14), y:y+rand(-6,6), vy:rand(38,84),
+                   life:rand(1.4,2.2), size:rand(12,19),
+                   c:PAL2[(Math.random()*PAL2.length)|0], ph:rand(0,TAU)});
+    }
+  }
+  function snowBurst(x,y){
+    for(var i=0;i<44;i++){
+      var a=rand(0,TAU), sp=rand(40,200);
+      sparks.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,
+                   life:rand(0.7,1.5), size:rand(1.4,3.4), g:180, c:[236,244,255]});
+    }
+  }
+  function firework(x,y){
+    if(sparks.length>260) sparks.length=120;
+    for(var i=0;i<90;i++){
+      var a=rand(0,TAU), sp=rand(55,270);
+      sparks.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,
+                   life:rand(0.9,1.9), size:rand(1.2,3.0), g:90,
+                   c:PAL2[(Math.random()*PAL2.length)|0]});
+    }
+  }
+
+  function drawFx(dt){
+    ctx.globalCompositeOperation='lighter';
+    for(var i=sparks.length-1;i>=0;i--){
+      var p=sparks[i];
+      p.vy+=p.g*dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt;
+      if(p.life<=0){ sparks.splice(i,1); continue; }
+      var a=Math.min(1,p.life*1.3);
+      var c=p.c||[236,244,255];
+      px(soft(c[0],c[1],c[2]), p.x, p.y, p.size*5.2, 0.85*a);
+    }
+    ctx.globalCompositeOperation='source-over';
+    for(var j=hearts.length-1;j>=0;j--){
+      var h=hearts[j];
+      h.y-=h.vy*dt;
+      h.x+=Math.sin(time*2.2+h.ph)*20*dt;
+      h.life-=dt;
+      if(h.life<=0){ hearts.splice(j,1); continue; }
+      var aa=Math.min(1,h.life/1.3);
+      ctx.globalAlpha=aa*0.92;
+      ctx.fillStyle='rgb('+h.c[0]+','+h.c[1]+','+h.c[2]+')';
+      ctx.font='bold '+h.size+'px -apple-system,sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('❤', h.x, h.y);
+      ctx.globalCompositeOperation='lighter';
+      px(soft(h.c[0],h.c[1],h.c[2]), h.x, h.y, h.size*1.9, aa*0.28);
+      ctx.globalCompositeOperation='source-over';
+    }
+    ctx.globalAlpha=1;
+  }
+
+  /* 手势：拖动转树 / 单击爱心 / 双击雪花 / 长按烟花 */
+  var dragging=false, dragX=0, dragT=0, dragMoved=0, spinVel=0;
+  var lastTapT=0, lastTapX=0, lastTapY=0;
+
+  window.addEventListener('pointerdown', function(e){
+    dragging=true; dragX=e.clientX; dragT=Date.now(); dragMoved=0;
+  }, {passive:true});
+
+  window.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var dx=e.clientX-dragX;
+    dragX=e.clientX;
+    dragMoved+=Math.abs(dx);
+    rot+=dx*0.012;
+    spinVel=dx*0.012;
+  }, {passive:true});
+
+  window.addEventListener('pointerup', function(e){
+    if(!dragging) return;
+    dragging=false;
+    var held=Date.now()-dragT;
+    if(dragMoved<12){
+      if(held>700){ firework(e.clientX,e.clientY); return; }
+      var now=Date.now();
+      if(now-lastTapT<320 && Math.abs(e.clientX-lastTapX)<44 && Math.abs(e.clientY-lastTapY)<44){
+        snowBurst(e.clientX,e.clientY);
+        lastTapT=0;
+      }else{
+        tapHearts(e.clientX,e.clientY);
+        lastTapT=now; lastTapX=e.clientX; lastTapY=e.clientY;
+      }
+    }
+  }, {passive:true});
+
+  function draw(dt){
     drawBG(); drawGround(); drawSnow(false);
     drawTree();
-    drawSnow(true); vignette(); drawText();
+    drawSnow(true); vignette(); drawText(); drawFx(dt);
   }
 
   function loop(ts){
     if(!last) last=ts;
     var dt=(ts-last)/1000; last=ts;
     if(dt>0.05) dt=0.05;
-    time+=dt; life+=dt; rot+=dt*0.26;
+    time+=dt; life+=dt; rot+=dt*0.26 + spinVel;
+    spinVel*=0.94;
     for(var i=0;i<flakes.length;i++){
       var s=flakes[i];
       s.y+=s.vy*dt;
@@ -415,7 +532,7 @@
       if(s.x<-8) s.x=W+8;
       if(s.x>W+8) s.x=-8;
     }
-    draw();
+    draw(dt);
     requestAnimationFrame(loop);
   }
 
@@ -430,17 +547,65 @@
         bgm.volume=Math.max(0,Math.min(1,f0+(v-f0)*k));
         if(k<1) requestAnimationFrame(st);})();
     }
+
+    /* 文件缺失时的内置旋律（WebAudio 合成，免版权、零请求） */
+    var synth=null;
+    function startSynth(){
+      if(synth){ if(synth.ac.state==='suspended') synth.ac.resume(); return true; }
+      var AC=window.AudioContext||window.webkitAudioContext;
+      if(!AC) return false;
+      var ac=new AC();
+      var master=ac.createGain(); master.gain.value=0; master.connect(ac.destination);
+      var notes=[523.25,587.33,659.25,783.99,880.00,783.99,659.25,587.33];
+      var idx=0;
+      function tick(){
+        var t=ac.currentTime;
+        var f=notes[idx%notes.length];
+        var o=ac.createOscillator(), g=ac.createGain();
+        o.type='triangle'; o.frequency.value=f;
+        g.gain.setValueAtTime(0.0001,t);
+        g.gain.linearRampToValueAtTime(0.30,t+0.02);
+        g.gain.exponentialRampToValueAtTime(0.0008,t+1.7);
+        o.connect(g); g.connect(master); o.start(t); o.stop(t+1.8);
+        if(idx%4===0){
+          var b=ac.createOscillator(), bg=ac.createGain();
+          b.type='sine'; b.frequency.value=f/4;
+          bg.gain.setValueAtTime(0.0001,t);
+          bg.gain.linearRampToValueAtTime(0.20,t+0.35);
+          bg.gain.exponentialRampToValueAtTime(0.0008,t+2.8);
+          b.connect(bg); bg.connect(master); b.start(t); b.stop(t+3.0);
+        }
+        idx++;
+      }
+      tick();
+      var timer=setInterval(tick,520);
+      master.gain.linearRampToValueAtTime(0.16, ac.currentTime+2.5);
+      synth={ac:ac,timer:timer,master:master};
+      return true;
+    }
+    function stopSynth(){
+      if(!synth) return;
+      try{
+        synth.master.gain.linearRampToValueAtTime(0, synth.ac.currentTime+0.35);
+        clearInterval(synth.timer);
+        setTimeout(function(){ try{ synth.ac.close(); }catch(e){} synth=null; },420);
+      }catch(e){}
+    }
     function play(){
-      if(!ok||started) return;
+      if(started) return;
+      if(!ok){
+        if(startSynth()){ started=true; playing=true; mbtn.classList.add('on'); mhint.style.opacity='0'; }
+        return;
+      }
       var p=bgm.play();
       if(p&&p.then) p.then(function(){started=true;playing=true;mbtn.classList.add('on');mhint.style.opacity='0';fade(0.5,2400);}).catch(function(){});
     }
     mbtn.addEventListener('click',function(e){e.stopPropagation();
-      if(playing){playing=false;mbtn.classList.remove('on');fade(0,400);setTimeout(function(){bgm.pause();},430);}
+      if(playing){playing=false;mbtn.classList.remove('on');fade(0,400);setTimeout(function(){bgm.pause();},430);stopSynth();}
       else {started=false;play();}});
     mbtn.addEventListener('touchstart',function(e){e.stopPropagation();},{passive:true});
     bgm.addEventListener('error',function(){ok=false;mbtn.style.opacity='0.2';
-      mhint.textContent='未找到 mr-brokenheart.mp3';mhint.style.opacity='0.7';});
+      mhint.textContent='未找到 mp3，改用内置旋律';mhint.style.opacity='0.6';});
     document.addEventListener('pointerdown',play,{passive:true});
     document.addEventListener('touchstart',play,{passive:true});
     document.addEventListener('click',play);
