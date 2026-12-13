@@ -548,10 +548,48 @@
     }
   }, {passive:true});
 
+
+  /* ---------------- 情话轮播 ---------------- */
+  var LINES=[
+    '娜娜，今天也很想你',
+    '你笑的时候，雪都慢了半拍',
+    '我把整棵树点亮，只为照见你',
+    '世界很吵，你是我安静的那部分',
+    '想和你过很多个圣诞，不止这一个',
+    '我的愿望很短：你在，灯就亮着',
+    '你是这个冬天里，我唯一想靠近的暖',
+    '喜欢你这件事，我打算做到很老很老'
+  ];
+
+  function drawLyric(){
+    var ap=clamp01((life-1.5)/0.9);
+    if(ap<=0.01) return;
+    var size=Math.min(W*0.040,17);
+    var base=Math.min(W*0.098,42);
+    var y=cy+treeH*0.545+base*1.70;
+    var per=4.4;
+    var idx=Math.floor(time/per)%LINES.length;
+    var local=time%per;
+    var a=1;
+    if(local<0.7) a=local/0.7;
+    else if(local>per-0.9) a=(per-local)/0.9;
+    if(a<0) a=0;
+    ctx.save();
+    ctx.globalAlpha=ap*a*0.92;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.font=size+'px "PingFang SC","Hiragino Sans GB",-apple-system,sans-serif';
+    ctx.shadowColor='rgba(255,198,218,0.55)';
+    ctx.shadowBlur=12;
+    ctx.fillStyle='rgba(247,240,255,0.95)';
+    ctx.fillText(LINES[idx], cx, y);
+    ctx.restore();
+    ctx.globalAlpha=1;
+  }
+
   function draw(dt){
     drawBG(); drawGround(); drawSnow(false);
     drawTree();
-    drawSnow(true); vignette(); drawText(); drawFx(dt);
+    drawSnow(true); vignette(); drawText(); drawLyric(); drawFx(dt);
   }
 
   function loop(ts){
